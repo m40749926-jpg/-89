@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ямал 89</title>
+    <!-- PWA для APK -->
+    <link rel="manifest" href="data:application/json,{
+        &quot;name&quot;:&quot;Ямал 89&quot;,
+        &quot;short_name&quot;:&quot;Ямал 89&quot;,
+        &quot;start_url&quot;:&quot;.&quot;,
+        &quot;display&quot;:&quot;standalone&quot;,
+        &quot;background_color&quot;:&quot;#f0f4f8&quot;,
+        &quot;theme_color&quot;:&quot;#1a3a5c&quot;,
+        &quot;icons&quot;:[{&quot;src&quot;:&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%231a3a5c'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='180' fill='%23ffffff' font-family='Arial'%3E❄%3C/text%3E%3Ctext x='256' y='440' text-anchor='middle' font-size='36' fill='%23ff8c00' font-family='Arial' font-weight='bold'%3EЯМАЛ 89%3C/text%3E%3C/svg%3E&quot;,&quot;sizes&quot;:&quot;512x512&quot;,&quot;type&quot;:&quot;image/svg+xml&quot;}]}">
+    <style>
+        /* ================================================================
+           СТИЛИ: СВЕТЛЫЙ ДИЗАЙН + СНЕГ
+           ================================================================ */
+        *{margin:0;padding:0;box-sizing:border-box}
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, #e8f0f8 0%, #d4e4f0 50%, #c8dce8 100%);
+            min-height: 100vh;
+            padding: 12px;
+            position: relative;
+            overflow-x: hidden;
+            color: #1a2a3a;
+        }
+
+        /* ----- ФОН С НАДПИСЬЮ "ЯМАЛ" ----- */
+        .bg-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-8deg);
+            font-size: clamp(80px, 25vw, 200px);
+            font-weight: 900;
+            color: rgba(26, 58, 92, 0.04);
+            letter-spacing: 20px;
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            font-family: 'Impact', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* ----- СНЕГ ----- */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .snowflake {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.2; }
+        }
+
+        /* ----- ОСНОВНОЙ КОНТЕЙНЕР ----- */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ----- ШАПКА ----- */
+        .header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 14px 20px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+            margin-bottom: 14px;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: 900;
+            color: #1a3a5c;
+        }
+        .logo span {
+            color: #e67e22;
+        }
+        .logo small {
+            font-size: 9px;
+            font-weight: 400;
+            color: rgba(26, 58, 92, 0.4);
+            display: block;
+        }
+        .badge {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            background: rgba(26, 58, 92, 0.08);
+            color: #1a3a5c;
+            border: 1px solid rgba(26, 58, 92, 0.06);
+        }
+
+        /* ----- СТАТУС-БАР ----- */
+        .status-bar {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .status-bar .stat {
+            color: rgba(26, 58, 92, 0.5);
+            font-size: 11px;
+        }
+        .status-bar .stat strong {
+            color: #1a3a5c;
+            font-size: 18px;
+            display: block;
+        }
+        .status-bar .stat .num {
+            color: #e67e22;
+        }
+        .status-bar .stat .num.green {
+            color: #27ae60;
+        }
+        .status-bar .stat .num.blue {
+            color: #2980b9;
+        }
+
+        /* ----- ВКЛАДКИ ----- */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tab-btn {
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: rgba(26, 58, 92, 0.5);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1a3a5c;
+            border-color: rgba(230, 126, 34, 0.3);
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.06);
+        }
+        .tab-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ----- КОНТЕНТ ----- */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fade .3s ease;
+        }
+        @keyframes fade {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ----- КАРТОЧКИ ----- */
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.04);
+            margin-bottom: 14px;
+        }
+        .card h2 {
+            font-size: 18px;
+            color: #1a3a5c;
+            margin-bottom: 12px;
+        }
+        .card h3 {
+            font-size: 13px;
+            color: rgba(26, 58, 92, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        /* ----- ФОРМЫ ----- */
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: rgba(26, 58, 92, 0.4);
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid rgba(26, 58, 92, 0.06);
+            background: rgba(255, 255, 255, 0.5);
+            color: #1a3a5c;
+            font-size: 14px;
+            outline: 0;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #e67e22;
+            box-shadow: 0 0 20px rgba(230, 126, 34, 0.06);
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .form-group select option {
+            background: #fff;
+            color: #1a3a5c;
+        }
+        .form-group textarea {
+            min-height: 50px;
+            resize: vertical;
+        }
+
+        /* ----- КНОПКИ ----- */
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            color: #fff;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 20px rgba(230, 126, 34, 0.2);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 6px 30px rgba(230, 126, 34, 0.3);
+        }
+        .btn-secondary {
+            background: rgba(26, 58, 92, 0.05);
+            border: 1px solid rgba(26, 58, 92, 0.06);
+            color: rgba(26, 58, 92, 0.6);
+        }
+        .btn-secondary:hover {
+            background: rgba(26, 58, 92, 0.08);
+        }
+        .btn-danger {
+            background: rgba(231, 76, 60, 0.08);
+            border: 1px solid rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        .btn-success {
+            background: rgba(39, 174, 96, 0.08);
+            border: 1px solid rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+        .btn-book {
+            background: rgba(41, 128, 185, 0.08);
+            border: 1px solid rgba(41, 128, 185, 0.1);
+            color: #2980b9;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 10px;
+        }
+        .flex {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* ----- КАРТОЧКА ПОЕЗДКИ ----- */
+        .trip-card {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+        .trip-card:hover {
+            border-color: rgba(230, 126, 34, 0.15);
+        }
+        .trip-card .route {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1a3a5c;
+        }
+        .trip-card .meta {
+            font-size: 12px;
+            color: rgba(26, 58, 92, 0.4);
+            margin: 2px 0;
+        }
+        .trip-card .seats {
+            display: flex;
+            gap: 4px;
+            margin: 6px 0;
+            flex-wrap: wrap;
+        }
+        .trip-card .seat {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(26, 58, 92, 0.04);
+        }
+        .trip-card .seat.filled-system {
+            background: rgba(39, 174, 96, 0.12);
+            border-color: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+        .trip-card .seat.filled-driver {
+            background: rgba(230, 126, 34, 0.12);
+            border-color: rgba(230, 126, 34, 0.2);
+            color: #e67e22;
+        }
+        .trip-card .seat.empty {
+            background: rgba(26, 58, 92, 0.02);
+            color: rgba(26, 58, 92, 0.15);
+        }
+        .trip-card .status-badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .trip-card .status-badge.active {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+        .trip-card .status-badge.pending {
+            background: rgba(230, 126, 34, 0.1);
+            color: #e67e22;
+        }
+        .trip-card .status-badge.completed {
+            background: rgba(26, 58, 92, 0.05);
+            color: rgba(26, 58, 92, 0.3);
+        }
+        .trip-card .actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* ----- ПОИСК ----- */
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid rgba(26, 58, 92, 0.06);
+            background: rgba(255, 255, 255, 0.5);
+            color: #1a3a5c;
+            font-size: 14px;
+            outline: 0;
+        }
+        .search-box input:focus {
+            border-color: #e67e22;
+        }
+
+        /* ----- МОДАЛКИ ----- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+        }
+        .modal h2 {
+            color: #1a3a5c;
+            margin-bottom: 10px;
+        }
+        .modal p {
+            color: rgba(26, 58, 92, 0.5);
+            margin-bottom: 20px;
+        }
+        .modal .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+        .modal .btn-row button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .modal .btn-confirm {
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            color: #fff;
+        }
+        .modal .btn-cancel {
+            background: rgba(26, 58, 92, 0.05);
+            color: rgba(26, 58, 92, 0.5);
+            border: 1px solid rgba(26, 58, 92, 0.06);
+        }
+
+        /* ----- УВЕДОМЛЕНИЕ ----- */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: #ffffff;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border-left: 4px solid #e67e22;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transform: translateY(120%);
+            transition: 0.4s;
+            z-index: 1000;
+        }
+        .notification.show {
+            transform: translateY(0);
+        }
+        .notification h4 {
+            color: #e67e22;
+            font-size: 14px;
+        }
+        .notification p {
+            color: rgba(26, 58, 92, 0.5);
+            font-size: 12px;
+        }
+
+        .text-center { text-align: center; }
+        .text-muted { color: rgba(26, 58, 92, 0.3); font-size: 12px; }
+        .mt-10 { margin-top: 10px; }
+        .mb-10 { margin-bottom: 10px; }
+        .highlight { color: #e67e22; font-weight: 600; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        table th {
+            text-align: left;
+            padding: 6px 8px;
+            color: rgba(26, 58, 92, 0.3);
+            font-size: 9px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(26, 58, 92, 0.04);
+        }
+        table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba(26, 58, 92, 0.02);
+            color: rgba(26, 58, 92, 0.5);
+        }
+
+        @media (max-width: 480px) {
+            .header { padding: 12px 16px; }
+            .logo { font-size: 17px; }
+            .tab-btn { padding: 8px 12px; font-size: 11px; }
+            .card { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================
+ФОН С НАДПИСЬЮ "ЯМАЛ"
+============================================================ -->
+<div class="bg-text">ЯМАЛ</div>
+
+<!-- ============================================================
+СНЕГ
+============================================================ -->
+<div class="snowflakes" id="snowflakes"></div>
+
+<!-- ============================================================
+ОСНОВНОЙ КОНТЕЙНЕР
+============================================================ -->
+<div class="container">
+
+    <!-- ШАПКА -->
+    <div class="header">
+        <div class="logo">
+            ❄️ <span>Ямал 89</span>
+            <small>Надым ↔ Новый Уренгой</small>
+        </div>
+        <span class="badge">🔐 Админ</span>
+    </div>
+
+    <!-- СТАТУС-БАР -->
+    <div class="status-bar">
+        <div class="stat">🚐 <strong id="totalTrips">0</strong>Всего</div>
+        <div class="stat">✅ <strong class="num green" id="activeTrips">0</strong>Актив.</div>
+        <div class="stat">💰 <strong class="num" id="totalComm">0 ₽</strong>Комис.</div>
+    </div>
+
+    <!-- ВКЛАДКИ -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="trips">🚐 Поездки</button>
+        <button class="tab-btn" data-tab="search">🔍 Найти</button>
+        <button class="tab-btn" data-tab="create">➕ Создать</button>
+        <button class="tab-btn" data-tab="drivers">👨‍✈️ Вод.</button>
+        <button class="tab-btn" data-tab="passengers">👤 Пасс.</button>
+        <button class="tab-btn" data-tab="rules">📜 Правила</button>
+    </div>
+
+    <!-- ВКЛАДКА: ПОЕЗДКИ -->
+    <div class="tab-content active" id="tab-trips">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+                <h2>📋 Все поездки</h2>
+                <div class="flex">
+                    <button class="btn btn-secondary btn-sm" onclick="filterTrips('all')">Все</button>
+                    <button class="btn btn-secondary btn-sm" onclick="filterTrips('active')">Актив.</button>
+                    <button class="btn btn-secondary btn-sm" onclick="filterTrips('pending')">Ожид.</button>
+                </div>
+            </div>
+            <div id="tripCards"></div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА: ПОИСК -->
+    <div class="tab-content" id="tab-search">
+        <div class="card">
+            <h2>🔍 Найти поездку</h2>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Надым, Новый Уренгой, Пангоды..." oninput="searchTrips()">
+                <button class="btn btn-secondary" onclick="searchTrips()">🔍</button>
+            </div>
+            <div id="searchResults">
+                <div class="text-center text-muted" style="padding:20px;">Введите направление или город</div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📌 Как забронировать</h3>
+            <div style="color:rgba(26,58,92,0.4);font-size:12px;line-height:1.8;">
+                <p>1️⃣ Введите направление (например, "Надым")</p>
+                <p>2️⃣ Нажмите <strong style="color:#2980b9;">"Забронировать"</strong></p>
+                <p>3️⃣ Введите ваше имя и телефон</p>
+                <p>4️⃣ Место забронировано! 🟢</p>
+                <p class="text-muted" style="margin-top:6px;">💳 Оплата наличными водителю при посадке</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА: СОЗДАТЬ -->
+    <div class="tab-content" id="tab-create">
+        <div class="card">
+            <h2>➕ Новая поездка</h2>
+            <form id="createForm">
+                <div class="form-group">
+                    <label>🚩 Направление</label>
+                    <select id="cDirection">
+                        <option>Надым → Новый Уренгой</option>
+                        <option>Новый Уренгой → Надым</option>
+                        <option>Надым → Пангоды</option>
+                        <option>Пангоды → Надым</option>
+                        <option>Надым → Правая Хета</option>
+                        <option>Правая Хета → Надым</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>📅 Дата</label>
+                    <input type="date" id="cDate">
+                </div>
+                <div class="form-group">
+                    <label>🕐 Время</label>
+                    <input type="time" id="cTime">
+                </div>
+                <div class="form-group">
+                    <label>👨‍✈️ Водитель</label>
+                    <select id="cDriver">
+                        <option>Алексей М.</option>
+                        <option>Дмитрий К.</option>
+                        <option>Сергей В.</option>
+                        <option>Иван П.</option>
+                        <option>Максим С.</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🚐 Автомобиль</label>
+                    <input type="text" id="cCar" value="Mercedes Sprinter">
+                </div>
+                <div class="form-group">
+                    <label>📝 Примечание</label>
+                    <textarea id="cNote" placeholder="Место встречи, особые условия..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">✅ Создать</button>
+            </form>
+        </div>
+        <div class="card">
+            <h3>📌 Правила</h3>
+            <div style="color:rgba(26,58,92,0.4);font-size:12px;line-height:1.8;">
+                <p>• <strong style="color:#e67e22;">4 места</strong> — минимально для отправления</p>
+                <p>• <span style="color:#27ae60;">🟢 Системные</span> — 50 ₽ комиссия</p>
+                <p>• <span style="color:#e67e22;">🟠 Свои</span> — 0 ₽ комиссия</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА: ВОДИТЕЛИ -->
+    <div class="tab-content" id="tab-drivers">
+        <div class="card">
+            <h2>👨‍✈️ Водители</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Водитель</th><th>Рейсов</th><th>Пасс.</th><th>Комис.</th></tr></thead>
+                    <tbody id="driversBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📊 Распределение заказов</h3>
+            <div id="distributionInfo" class="text-center text-muted" style="padding:10px;">
+                Система распределяет заявки равномерно между водителями
+            </div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА: ПАССАЖИРЫ -->
+    <div class="tab-content" id="tab-passengers">
+        <div class="card">
+            <h2>👤 Пассажиры</h2>
+            <div class="flex" style="margin-bottom:10px;">
+                <button class="btn btn-secondary btn-sm" onclick="filterPass('all')">Все</button>
+                <button class="btn btn-secondary btn-sm" onclick="filterPass('system')">🟢 Сист.</button>
+                <button class="btn btn-secondary btn-sm" onclick="filterPass('driver')">🟠 Свои</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Имя</th><th>Тип</th><th>Комис.</th></tr></thead>
+                    <tbody id="passengersBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА: ПРАВИЛА -->
+    <div class="tab-content" id="tab-rules">
+        <div class="card">
+            <h2>📜 Правила сервиса</h2>
+            <div style="color:rgba(26,58,92,0.5);font-size:13px;line-height:2;">
+                <h3 style="color:#e67e22;font-size:14px;margin-top:10px;">Для водителей:</h3>
+                <p>✅ Отвечать за достоверность информации</p>
+                <p>✅ Не менять время и маршрут без согласования</p>
+                <p>✅ Прибывать вовремя</p>
+                <p>✅ Автомобиль должен соответствовать требованиям</p>
+
+                <h3 style="color:#e67e22;font-size:14px;margin-top:10px;">Для пассажиров:</h3>
+                <p>✅ Соблюдать время посадки</p>
+                <p>✅ Предупреждать об отмене заранее</p>
+                <p>✅ Соблюдать правила перевозки</p>
+
+                <h3 style="color:#e67e22;font-size:14px;margin-top:10px;">💰 Тарифы:</h3>
+                <p>📌 Надым → Новый Уренгой — 2 500 ₽</p>
+                <p>📌 Надым → Пангоды — 1 250 ₽</p>
+                <p>📌 Надым → Правая Хета — 620 ₽</p>
+                <p class="text-muted">* Тарифы могут меняться в зависимости от сезона</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+МОДАЛКА БРОНИРОВАНИЯ
+============================================================ -->
+<div class="modal-overlay" id="bookModal">
+    <div class="modal">
+        <h2>📝 Бронирование места</h2>
+        <p id="bookInfo">Поездка: Надым → Новый Уренгой</p>
+        <div class="form-group">
+            <label>👤 Ваше имя</label>
+            <input type="text" id="bookName" placeholder="Введите ваше имя">
+        </div>
+        <div class="form-group">
+            <label>📱 Телефон</label>
+            <input type="text" id="bookPhone" placeholder="+7 (999) 123-45-67">
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+            <button class="btn-cancel" onclick="closeBookModal()">Отмена</button>
+            <button class="btn-confirm" id="confirmBookBtn">✅ Забронировать</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+МОДАЛКА УДАЛЕНИЯ
+============================================================ -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+        <h2>🗑️ Удалить поездку?</h2>
+        <p>Вы уверены? Это действие нельзя отменить.</p>
+        <div class="btn-row">
+            <button class="btn-cancel" onclick="closeDeleteModal()">Отмена</button>
+            <button class="btn-confirm" id="confirmDeleteBtn">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+УВЕДОМЛЕНИЕ
+============================================================ -->
+<div class="notification" id="notif">
+    <h4 id="notifTitle">✅ Успешно!</h4>
+    <p id="notifText">Готово</p>
+</div>
+
+<!-- ============================================================
+СКРИПТ
+============================================================ -->
+<script>
+// ================================================================
+// 1. ДАННЫЕ
+// ================================================================
+let trips = [];
+let currentFilter = 'all';
+let currentPassFilter = 'all';
+let deleteTargetId = null;
+let bookTargetId = null;
+let nextId = 1;
+
+// ================================================================
+// 2. СНЕГ
+// ================================================================
+function createSnow() {
+    const container = document.getElementById('snowflakes');
+    const flakes = ['❄', '❅', '❆', '✦'];
+    for (let i =
